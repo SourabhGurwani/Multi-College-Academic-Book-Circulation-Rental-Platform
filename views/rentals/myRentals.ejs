@@ -1,0 +1,203 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="main-content">
+  <div class="container py-4">
+
+    <!-- Header -->
+    <div class="mb-4">
+      <h2 class="fw-bold mb-0"><i class="bi bi-arrow-left-right text-info me-2"></i>My Rentals</h2>
+      <p class="text-muted small">Manage book requests you've received and books you've requested</p>
+    </div>
+
+    <!-- Flash Messages -->
+    <% if (success) { %>
+    <div class="alert alert-success d-flex gap-2 rounded-3"><i class="bi bi-check-circle-fill"></i><%- decodeURIComponent(success) %></div>
+    <% } %>
+    <% if (error) { %>
+    <div class="alert alert-danger d-flex gap-2 rounded-3"><i class="bi bi-exclamation-triangle-fill"></i><%- decodeURIComponent(error) %></div>
+    <% } %>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4 border-bottom" id="rentalTabs" role="tablist">
+      <li class="nav-item">
+        <button class="nav-link active fw-semibold d-flex align-items-center gap-2" data-bs-toggle="tab" data-bs-target="#incoming"
+          id="incoming-tab" role="tab">
+          <i class="bi bi-inbox"></i> Incoming Requests
+          <% if (incomingRentals.filter(r => r.status === 'Pending').length > 0) { %>
+          <span class="badge bg-danger rounded-pill"><%= incomingRentals.filter(r => r.status === 'Pending').length %></span>
+          <% } %>
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link fw-semibold d-flex align-items-center gap-2" data-bs-toggle="tab" data-bs-target="#outgoing"
+          id="outgoing-tab" role="tab">
+          <i class="bi bi-send"></i> My Requests
+          <span class="badge bg-secondary rounded-pill"><%= outgoingRentals.length %></span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+
+      <!-- INCOMING: Book owner view -->
+      <div class="tab-pane fade show active" id="incoming" role="tabpanel">
+        <% if (incomingRentals.length === 0) { %>
+        <div class="empty-state text-center py-5">
+          <i class="bi bi-inbox display-1 text-muted opacity-25"></i>
+          <h5 class="mt-4 fw-bold">No incoming requests</h5>
+          <p class="text-muted">When someone requests your book, it'll appear here.</p>
+        </div>
+        <% } else { %>
+        <div class="row g-3">
+          <% incomingRentals.forEach(rental => { %>
+          <div class="col-12">
+            <div class="rental-card card border-0 shadow-sm rounded-4 status-<%= rental.status.toLowerCase() %>">
+              <div class="card-body p-4">
+                <div class="row align-items-center g-3">
+                  <!-- Book Info -->
+                  <div class="col-12 col-md-3">
+                    <div class="d-flex align-items-center gap-3">
+                      <img src="/uploads/<%= rental.book.image %>" alt="book"
+                        class="rounded-3 shadow-sm" style="width:60px;height:60px;object-fit:cover"
+                        onerror="this.src='/img/default-book.png'" />
+                      <div>
+                        <div class="fw-bold text-truncate" style="max-width:150px" title="<%= rental.book.title %>">
+                          <%= rental.book.title %>
+                        </div>
+                        <div class="small text-muted"><%= rental.book.subject %></div>
+                        <div class="small text-muted"><%= rental.book.course %> · Sem <%= rental.book.semester %></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Requester Info -->
+                  <div class="col-12 col-md-3">
+                    <div class="small text-muted text-uppercase fw-semibold mb-1">Requested By</div>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="avatar-circle-sm"><%= rental.requester ? rental.requester.name.charAt(0).toUpperCase() : '?' %></div>
+                      <div>
+                        <div class="fw-semibold"><%= rental.requester ? rental.requester.name : 'Unknown' %></div>
+                        <div class="small text-muted"><%= rental.requester ? rental.requester.course + ' · Sem ' + rental.requester.semester : '' %></div>
+                        <% if (rental.requester) { %>
+                        <div class="small"><a href="tel:<%= rental.requester.phone %>" class="text-decoration-none text-muted"><i class="bi bi-phone me-1"></i><%= rental.requester.phone %></a></div>
+                        <% } %>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Status -->
+                  <div class="col-12 col-md-2">
+                    <div class="small text-muted text-uppercase fw-semibold mb-1">Status</div>
+                    <span class="badge fs-6 px-3 py-2 bg-<%= rental.status === 'Pending' ? 'warning text-dark' : rental.status === 'Approved' ? 'info' : rental.status === 'Rented' ? 'primary' : rental.status === 'Returned' ? 'success' : 'secondary' %>">
+                      <%= rental.status %>
+                    </span>
+                    <div class="small text-muted mt-1"><%= new Date(rental.requestedAt).toLocaleDateString('en-IN') %></div>
+                  </div>
+
+                  <!-- Actions -->
+                  <div class="col-12 col-md-4 d-flex flex-wrap gap-2 justify-content-md-end">
+                    <% if (rental.status === 'Pending') { %>
+                    <form action="/rentals/<%= rental._id %>/approve" method="POST">
+                      <button type="submit" class="btn btn-success btn-sm px-3">
+                        <i class="bi bi-check-lg me-1"></i>Approve
+                      </button>
+                    </form>
+                    <form action="/rentals/<%= rental._id %>/reject" method="POST">
+                      <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                        <i class="bi bi-x-lg me-1"></i>Reject
+                      </button>
+                    </form>
+                    <% } else if (rental.status === 'Approved') { %>
+                    <form action="/rentals/<%= rental._id %>/markRented" method="POST">
+                      <button type="submit" class="btn btn-primary btn-sm px-3">
+                        <i class="bi bi-bag-check me-1"></i>Mark as Rented
+                      </button>
+                    </form>
+                    <% } else if (rental.status === 'Rented') { %>
+                    <form action="/rentals/<%= rental._id %>/markReturned" method="POST">
+                      <button type="submit" class="btn btn-success btn-sm px-3">
+                        <i class="bi bi-arrow-return-left me-1"></i>Mark Returned
+                      </button>
+                    </form>
+                    <% } else { %>
+                    <span class="text-muted small fst-italic">No actions available</span>
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+        <% } %>
+      </div>
+
+      <!-- OUTGOING: Requester view -->
+      <div class="tab-pane fade" id="outgoing" role="tabpanel">
+        <% if (outgoingRentals.length === 0) { %>
+        <div class="empty-state text-center py-5">
+          <i class="bi bi-send display-1 text-muted opacity-25"></i>
+          <h5 class="mt-4 fw-bold">No rental requests sent</h5>
+          <p class="text-muted">Browse books and send a request to rent!</p>
+          <a href="/books" class="btn btn-primary mt-2"><i class="bi bi-search me-2"></i>Browse Books</a>
+        </div>
+        <% } else { %>
+        <div class="row g-3">
+          <% outgoingRentals.forEach(rental => { %>
+          <div class="col-12">
+            <div class="rental-card card border-0 shadow-sm rounded-4 status-<%= rental.status.toLowerCase() %>">
+              <div class="card-body p-4">
+                <div class="row align-items-center g-3">
+                  <div class="col-12 col-md-4">
+                    <div class="d-flex align-items-center gap-3">
+                      <img src="/uploads/<%= rental.book.image %>" alt="book"
+                        class="rounded-3 shadow-sm" style="width:60px;height:60px;object-fit:cover"
+                        onerror="this.src='/img/default-book.png'" />
+                      <div>
+                        <div class="fw-bold" title="<%= rental.book.title %>"><%= rental.book.title %></div>
+                        <div class="small text-muted"><%= rental.book.subject %></div>
+                        <div class="small text-muted"><%= rental.book.course %> · Sem <%= rental.book.semester %></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <div class="small text-muted text-uppercase fw-semibold mb-1">Book Owner</div>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="avatar-circle-sm"><%= rental.owner ? rental.owner.name.charAt(0).toUpperCase() : '?' %></div>
+                      <div>
+                        <div class="fw-semibold"><%= rental.owner ? rental.owner.name : 'Unknown' %></div>
+                        <% if (rental.owner && (rental.status === 'Approved' || rental.status === 'Rented')) { %>
+                        <div class="small"><a href="tel:<%= rental.owner.phone %>" class="text-decoration-none text-muted"><i class="bi bi-phone me-1"></i><%= rental.owner.phone %></a></div>
+                        <div class="small text-success fw-semibold mt-1"><i class="bi bi-info-circle me-1"></i>Contact owner to collect the book</div>
+                        <% } %>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-4 text-md-end">
+                    <span class="badge fs-6 px-3 py-2 bg-<%= rental.status === 'Pending' ? 'warning text-dark' : rental.status === 'Approved' ? 'info' : rental.status === 'Rented' ? 'primary' : rental.status === 'Returned' ? 'success' : 'secondary' %>">
+                      <%= rental.status %>
+                    </span>
+                    <div class="small text-muted mt-1">
+                      Requested: <%= new Date(rental.requestedAt).toLocaleDateString('en-IN') %>
+                    </div>
+                    <% if (rental.status === 'Returned') { %>
+                    <div class="small text-success mt-1">
+                      <i class="bi bi-check-circle me-1"></i>Returned: <%= new Date(rental.returnedAt).toLocaleDateString('en-IN') %>
+                    </div>
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+        <% } %>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

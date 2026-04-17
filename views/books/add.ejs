@@ -1,0 +1,161 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="main-content">
+  <div class="container py-4">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="/books">Books</a></li>
+            <li class="breadcrumb-item active">List a Book</li>
+          </ol>
+        </nav>
+
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-body p-4 p-md-5">
+            <div class="mb-4">
+              <h2 class="fw-bold mb-1"><i class="bi bi-plus-circle text-primary me-2"></i>List a Book</h2>
+              <p class="text-muted small mb-0">
+                Your book will be visible to students at <strong><%= currentUser.college %></strong> only
+              </p>
+            </div>
+
+            <% if (error) { %>
+            <div class="alert alert-danger d-flex gap-2 rounded-3">
+              <i class="bi bi-exclamation-triangle-fill"></i><span><%= error %></span>
+            </div>
+            <% } %>
+
+            <form action="/books/add" method="POST" enctype="multipart/form-data" id="addBookForm" novalidate>
+              <div class="row g-3">
+
+                <div class="col-12">
+                  <label for="title" class="form-label fw-semibold">Book Title <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-book"></i></span>
+                    <input type="text" class="form-control" id="title" name="title"
+                      placeholder="e.g. Engineering Mathematics Vol. 2"
+                      value="<%= formData.title || '' %>" required />
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="subject" class="form-label fw-semibold">Subject <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-journal-text"></i></span>
+                    <input type="text" class="form-control" id="subject" name="subject"
+                      placeholder="e.g. Data Structures"
+                      value="<%= formData.subject || '' %>" required />
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="course" class="form-label fw-semibold">Course <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-mortarboard"></i></span>
+                    <input type="text" class="form-control" id="course" name="course"
+                      placeholder="e.g. B.Tech CSE"
+                      value="<%= formData.course || currentUser.course %>" required />
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label for="semester" class="form-label fw-semibold">Semester <span class="text-danger">*</span></label>
+                  <select class="form-select" id="semester" name="semester" required>
+                    <option value="">Select Semester</option>
+                    <% for(let i = 1; i <= 8; i++) { %>
+                    <option value="<%= i %>" <%= (formData.semester == i || currentUser.semester == i) ? 'selected' : '' %>>
+                      Semester <%= i %>
+                    </option>
+                    <% } %>
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label for="condition" class="form-label fw-semibold">Book Condition <span class="text-danger">*</span></label>
+                  <select class="form-select" id="condition" name="condition" required>
+                    <option value="">Select Condition</option>
+                    <% ['New', 'Like New', 'Good', 'Fair', 'Poor'].forEach(c => { %>
+                    <option value="<%= c %>" <%= formData.condition === c ? 'selected' : '' %>><%= c %></option>
+                    <% }) %>
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label for="price" class="form-label fw-semibold">Monthly Rent (₹) <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text">₹</span>
+                    <input type="number" class="form-control" id="price" name="price"
+                      placeholder="e.g. 50" min="0" step="1"
+                      value="<%= formData.price || '' %>" required />
+                    <span class="input-group-text">/mo</span>
+                  </div>
+                </div>
+
+                <!-- Image Upload -->
+                <div class="col-12">
+                  <label for="image" class="form-label fw-semibold">Book Photo</label>
+                  <div class="image-upload-zone" id="imageUploadZone">
+                    <input type="file" class="form-control d-none" id="image" name="image"
+                      accept="image/jpeg,image/jpg,image/png,image/webp" />
+                    <div class="upload-placeholder text-center py-4" id="uploadPlaceholder">
+                      <i class="bi bi-cloud-upload fs-1 text-muted opacity-50"></i>
+                      <p class="mt-2 mb-0 text-muted">Click or drag to upload a photo</p>
+                      <small class="text-muted">JPG, PNG, WEBP — Max 5MB</small>
+                    </div>
+                    <img src="" alt="Preview" class="img-preview d-none rounded-3" id="imgPreview" />
+                  </div>
+                </div>
+
+                <div class="col-12 mt-2 d-flex gap-3">
+                  <button type="submit" class="btn btn-primary btn-lg px-5 fw-semibold">
+                    <i class="bi bi-plus-circle me-2"></i>List Book
+                  </button>
+                  <a href="/books" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Pre-fill course from user profile
+  document.getElementById('course').value = document.getElementById('course').value || '<%= currentUser.course %>';
+
+  // Image upload preview
+  const zone = document.getElementById('imageUploadZone');
+  const input = document.getElementById('image');
+  const preview = document.getElementById('imgPreview');
+  const placeholder = document.getElementById('uploadPlaceholder');
+
+  zone.addEventListener('click', () => input.click());
+  zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    if (e.dataTransfer.files[0]) showPreview(e.dataTransfer.files[0]);
+  });
+
+  input.addEventListener('change', () => { if (input.files[0]) showPreview(input.files[0]); });
+
+  function showPreview(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      preview.src = e.target.result;
+      preview.classList.remove('d-none');
+      placeholder.classList.add('d-none');
+    };
+    reader.readAsDataURL(file);
+  }
+</script>
+
+<%- include('../partials/footer') %>

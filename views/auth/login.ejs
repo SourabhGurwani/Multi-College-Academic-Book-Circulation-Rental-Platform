@@ -1,0 +1,100 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="auth-page d-flex align-items-center justify-content-center min-vh-100">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+
+        <!-- Logo -->
+        <div class="text-center mb-4">
+          <a href="/" class="text-decoration-none">
+            <div class="brand-logo-large mx-auto mb-3">
+              <i class="bi bi-book-half"></i>
+            </div>
+            <h1 class="fw-bold text-white fs-2">Edu<span class="text-warning">Rent</span></h1>
+            <p class="text-muted">Welcome back, student!</p>
+          </a>
+        </div>
+
+        <div class="card glass-card shadow-lg border-0">
+          <div class="card-body p-4 p-md-5">
+            <h2 class="card-title fw-bold mb-1">Sign In</h2>
+            <p class="text-muted mb-4 small">Access your college book marketplace</p>
+
+            <% if (error) { %>
+            <div class="alert alert-danger d-flex align-items-center gap-2 rounded-3" role="alert">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span><%= error %></span>
+            </div>
+            <% } %>
+
+            <form action="/auth/login" method="POST" id="loginForm" novalidate>
+              <div class="mb-3">
+                <label for="email" class="form-label fw-semibold">Email Address</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                  <input type="email" class="form-control" id="email" name="email"
+                    placeholder="you@college.edu"
+                    value="<%= formData.email || '' %>" required autofocus />
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label for="password" class="form-label fw-semibold">Password</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                  <input type="password" class="form-control" id="password" name="password"
+                    placeholder="Your password" required />
+                  <button class="btn btn-outline-secondary" type="button" id="toggleLoginPass">
+                    <i class="bi bi-eye" id="toggleLoginIcon"></i>
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold py-3" id="loginBtn">
+                <span class="btn-text"><i class="bi bi-box-arrow-in-right me-2"></i>Sign In</span>
+                <span class="spinner-border spinner-border-sm d-none" id="loginSpinner"></span>
+              </button>
+            </form>
+
+            <hr class="my-4" />
+            <p class="text-center text-muted mb-0">
+              Don't have an account?
+              <a href="/auth/signup" class="text-primary fw-semibold text-decoration-none">Sign Up Free</a>
+            </p>
+          </div>
+        </div>
+
+        <!-- Features hint -->
+        <div class="text-center mt-4">
+          <div class="d-flex justify-content-center gap-4 flex-wrap">
+            <span class="text-muted small"><i class="bi bi-shield-lock text-success me-1"></i>Secure Login</span>
+            <span class="text-muted small"><i class="bi bi-building text-info me-1"></i>College Isolated</span>
+            <span class="text-muted small"><i class="bi bi-lightning text-warning me-1"></i>Instant Access</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('toggleLoginPass').addEventListener('click', function() {
+    var input = document.getElementById('password');
+    var icon = document.getElementById('toggleLoginIcon');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.replace('bi-eye', 'bi-eye-slash');
+    } else {
+      input.type = 'password';
+      icon.classList.replace('bi-eye-slash', 'bi-eye');
+    }
+  });
+  document.getElementById('loginForm').addEventListener('submit', function() {
+    document.querySelector('#loginBtn .btn-text').classList.add('d-none');
+    document.getElementById('loginSpinner').classList.remove('d-none');
+  });
+</script>
+
+<%- include('../partials/footer') %>

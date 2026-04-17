@@ -1,0 +1,184 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="auth-page d-flex align-items-center justify-content-center min-vh-100">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+
+        <!-- Logo -->
+        <div class="text-center mb-4">
+          <a href="/" class="text-decoration-none">
+            <div class="brand-logo-large mx-auto mb-3">
+              <i class="bi bi-book-half"></i>
+            </div>
+            <h1 class="fw-bold text-white fs-2">Edu<span class="text-warning">Rent</span></h1>
+            <p class="text-muted">Academic Book Rental Platform</p>
+          </a>
+        </div>
+
+        <div class="card glass-card shadow-lg border-0">
+          <div class="card-body p-4 p-md-5">
+            <h2 class="card-title fw-bold mb-1">Create Account</h2>
+            <p class="text-muted mb-4 small">Join your college's book community</p>
+
+            <% if (error) { %>
+            <div class="alert alert-danger d-flex align-items-center gap-2 rounded-3" role="alert">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span><%= error %></span>
+            </div>
+            <% } %>
+
+            <form action="/auth/signup" method="POST" id="signupForm" novalidate>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label for="name" class="form-label fw-semibold">Full Name</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input type="text" class="form-control" id="name" name="name"
+                      placeholder="e.g. Rahul Sharma"
+                      value="<%= formData.name || '' %>" required />
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="email" class="form-label fw-semibold">Email Address</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                    <input type="email" class="form-control" id="email" name="email"
+                      placeholder="you@college.edu"
+                      value="<%= formData.email || '' %>" required />
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="phone" class="form-label fw-semibold">Phone Number</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-phone"></i></span>
+                    <input type="tel" class="form-control" id="phone" name="phone"
+                      placeholder="10-digit number"
+                      value="<%= formData.phone || '' %>" required />
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <label for="college" class="form-label fw-semibold">
+                    College <span class="text-danger">*</span>
+                    <small class="text-muted fw-normal">(Used for college isolation)</small>
+                  </label>
+                  <select class="form-select select2-college" id="college" name="college" required>
+                    <option value="">-- Search & Select Your College --</option>
+                    <% colleges.forEach(c => { %>
+                    <option value="<%= c.name %>" data-state="<%= c.state %>"
+                      <%= (formData.college === c.name) ? 'selected' : '' %>>
+                      <%= c.name %> — <%= c.state %>
+                    </option>
+                    <% }) %>
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="course" class="form-label fw-semibold">Course</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-mortarboard"></i></span>
+                    <input type="text" class="form-control" id="course" name="course"
+                      placeholder="e.g. B.Tech CSE"
+                      value="<%= formData.course || '' %>" required />
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="semester" class="form-label fw-semibold">Semester</label>
+                  <select class="form-select" id="semester" name="semester" required>
+                    <option value="">Select Semester</option>
+                    <% for(let i = 1; i <= 8; i++) { %>
+                    <option value="<%= i %>" <%= (formData.semester == i) ? 'selected' : '' %>>
+                      Semester <%= i %>
+                    </option>
+                    <% } %>
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="password" class="form-label fw-semibold">Password</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input type="password" class="form-control" id="password" name="password"
+                      placeholder="Min 6 characters" required minlength="6" />
+                    <button class="btn btn-outline-secondary toggle-pass" type="button" data-target="password">
+                      <i class="bi bi-eye"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="confirmPassword" class="form-label fw-semibold">Confirm Password</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
+                      placeholder="Repeat password" required />
+                    <button class="btn btn-outline-secondary toggle-pass" type="button" data-target="confirmPassword">
+                      <i class="bi bi-eye"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="col-12 mt-2">
+                  <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold py-3" id="signupBtn">
+                    <span class="btn-text"><i class="bi bi-person-plus me-2"></i>Create Account</span>
+                    <span class="spinner-border spinner-border-sm d-none" id="signupSpinner"></span>
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <hr class="my-4" />
+            <p class="text-center text-muted mb-0">
+              Already have an account?
+              <a href="/auth/login" class="text-primary fw-semibold text-decoration-none">Sign In</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Init Select2 for college dropdown
+  $(document).ready(function () {
+    $('.select2-college').select2({
+      placeholder: '🔍 Search your college...',
+      allowClear: true,
+      width: '100%',
+      templateResult: function(state) {
+        if (!state.id) return state.text;
+        var $el = $(state.element);
+        var stateInfo = $el.data('state');
+        return $('<span>' + state.text.split('—')[0] + '<small class="text-muted ms-2">— ' + stateInfo + '</small></span>');
+      }
+    });
+
+    // Toggle password visibility
+    $('.toggle-pass').on('click', function() {
+      var target = $(this).data('target');
+      var input = $('#' + target);
+      var icon = $(this).find('i');
+      if (input.attr('type') === 'password') {
+        input.attr('type', 'text');
+        icon.removeClass('bi-eye').addClass('bi-eye-slash');
+      } else {
+        input.attr('type', 'password');
+        icon.removeClass('bi-eye-slash').addClass('bi-eye');
+      }
+    });
+
+    // Show spinner on submit
+    $('#signupForm').on('submit', function() {
+      $('#signupBtn .btn-text').addClass('d-none');
+      $('#signupSpinner').removeClass('d-none');
+    });
+  });
+</script>
+
+<%- include('../partials/footer') %>

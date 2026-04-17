@@ -1,0 +1,153 @@
+<%- include('partials/header') %>
+<%- include('partials/navbar') %>
+
+<div class="main-content">
+  <div class="container py-4">
+
+    <!-- Welcome Hero -->
+    <div class="dashboard-hero rounded-4 p-4 p-md-5 mb-4">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <h2 class="fw-bold mb-1">
+            Welcome back, <span class="text-warning"><%= currentUser.name.split(' ')[0] %>!</span> 👋
+          </h2>
+          <p class="text-white-75 mb-3">
+            <i class="bi bi-building me-2 text-warning"></i><strong><%= currentUser.college %></strong>
+          </p>
+          <div class="d-flex gap-2 flex-wrap">
+            <span class="badge bg-white text-dark px-3 py-2">
+              <i class="bi bi-mortarboard me-1"></i><%= currentUser.course %>
+            </span>
+            <span class="badge bg-white text-dark px-3 py-2">
+              <i class="bi bi-calendar3 me-1"></i>Semester <%= currentUser.semester %>
+            </span>
+          </div>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+          <a href="/books/add" class="btn btn-warning btn-lg fw-semibold">
+            <i class="bi bi-plus-circle me-2"></i>List a Book
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flash Messages -->
+    <% if (success) { %>
+    <div class="alert alert-success d-flex align-items-center gap-2 rounded-3" role="alert">
+      <i class="bi bi-check-circle-fill"></i><span><%- decodeURIComponent(success) %></span>
+    </div>
+    <% } %>
+    <% if (error) { %>
+    <div class="alert alert-danger d-flex align-items-center gap-2 rounded-3" role="alert">
+      <i class="bi bi-exclamation-triangle-fill"></i><span><%- decodeURIComponent(error) %></span>
+    </div>
+    <% } %>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="stat-card card border-0 h-100 text-center p-3">
+          <div class="stat-icon mx-auto mb-2 text-primary"><i class="bi bi-book"></i></div>
+          <div class="stat-number fw-bold fs-2"><%= stats.totalBooks %></div>
+          <div class="stat-label text-muted small">Books Available</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card card border-0 h-100 text-center p-3">
+          <div class="stat-icon mx-auto mb-2 text-success"><i class="bi bi-journals"></i></div>
+          <div class="stat-number fw-bold fs-2"><%= stats.myBooks %></div>
+          <div class="stat-label text-muted small">My Listings</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card card border-0 h-100 text-center p-3">
+          <div class="stat-icon mx-auto mb-2 text-info"><i class="bi bi-arrow-left-right"></i></div>
+          <div class="stat-number fw-bold fs-2"><%= stats.myRentals %></div>
+          <div class="stat-label text-muted small">Active Rentals</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card card border-0 h-100 text-center p-3 <%= stats.pendingRequests > 0 ? 'has-pending' : '' %>">
+          <div class="stat-icon mx-auto mb-2 text-warning"><i class="bi bi-bell"></i></div>
+          <div class="stat-number fw-bold fs-2">
+            <%= stats.pendingRequests %>
+            <% if (stats.pendingRequests > 0) { %><span class="pulse-dot"></span><% } %>
+          </div>
+          <div class="stat-label text-muted small">Pending Requests</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-3 mb-4">
+      <div class="col-12">
+        <h5 class="fw-bold mb-3"><i class="bi bi-lightning-fill text-warning me-2"></i>Quick Actions</h5>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="/books" class="btn btn-outline-primary"><i class="bi bi-search me-2"></i>Browse Books</a>
+          <a href="/books/add" class="btn btn-outline-success"><i class="bi bi-plus-circle me-2"></i>Add Book</a>
+          <a href="/books/my" class="btn btn-outline-secondary"><i class="bi bi-journals me-2"></i>My Books</a>
+          <a href="/rentals/my" class="btn btn-outline-warning">
+            <i class="bi bi-bell me-2"></i>Rental Requests
+            <% if (stats.pendingRequests > 0) { %>
+            <span class="badge bg-danger ms-1"><%= stats.pendingRequests %></span>
+            <% } %>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Books -->
+    <div class="row">
+      <div class="col-12">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-info me-2"></i>Recently Added in Your College</h5>
+          <a href="/books" class="btn btn-sm btn-outline-primary">View All</a>
+        </div>
+        <% if (recentBooks.length === 0) { %>
+        <div class="empty-state text-center py-5">
+          <i class="bi bi-book display-1 text-muted opacity-25"></i>
+          <h5 class="mt-3 text-muted">No books listed yet</h5>
+          <p class="text-muted small">Be the first to list a book in your college!</p>
+          <a href="/books/add" class="btn btn-primary mt-2">List First Book</a>
+        </div>
+        <% } else { %>
+        <div class="row g-3">
+          <% recentBooks.forEach(book => { %>
+          <div class="col-12 col-sm-6 col-lg-4">
+            <div class="book-card card border-0 h-100 shadow-sm hover-lift">
+              <div class="book-img-wrapper">
+                <img src="/uploads/<%= book.image %>" alt="<%= book.title %>"
+                  class="book-img" onerror="this.src='/img/default-book.png'" />
+                <span class="status-badge badge bg-success">Available</span>
+              </div>
+              <div class="card-body">
+                <h6 class="fw-bold mb-1 text-truncate"><%= book.title %></h6>
+                <p class="text-muted small mb-2"><%= book.subject %></p>
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <span class="badge bg-light text-dark me-1"><%= book.course %></span>
+                    <span class="badge bg-light text-dark">Sem <%= book.semester %></span>
+                  </div>
+                  <span class="fw-bold text-primary fs-6">₹<%= book.price %>/mo</span>
+                </div>
+                <div class="mt-2 small text-muted">
+                  <i class="bi bi-person me-1"></i><%= book.owner ? book.owner.name : 'Unknown' %>
+                </div>
+              </div>
+              <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
+                <a href="/books/<%= book._id %>" class="btn btn-sm btn-primary w-100">
+                  <i class="bi bi-eye me-1"></i>View Details
+                </a>
+              </div>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+        <% } %>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<%- include('partials/footer') %>
